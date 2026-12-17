@@ -1,166 +1,33 @@
-🚀 AI-Powered Portfolio Chatbot (RAG Backend)
+# Local RAG Portfolio Assistant — FastAPI, FAISS & Ollama
 
-Retrieval-Augmented Generation (RAG) Backend using FastAPI + LangChain + FAISS + Ollama
+**Local prototype.** For the current cloud-backed recruiter assistant, see [portfolio-chatbot-cloud](https://github.com/amitr2k11/portfolio-chatbot-cloud) and [live portfolio](https://amitr2k11.github.io/amit/).
 
-🌐 Live Project
+## Problem and approach
 
-🔹 Portfolio (Frontend): https://amitr2k11.github.io/amit/
+Enable recruiters to ask natural-language questions about a portfolio and receive answers grounded in a curated profile rather than a generic model response.
 
-🔹 Backend Repository: https://github.com/amitr2k11/RAG-Portfolio-Backend.git
+```mermaid
+flowchart LR
+  Q[Question] --> A[FastAPI /chat]
+  A --> R[FAISS retrieval]
+  R --> L[Ollama local LLM]
+  L --> A
+```
 
-The chatbot dynamically answers questions about my experience using a real RAG pipeline powered by a local LLM.
+The local pipeline reads `Data/profile.txt`, splits text, embeds it with `nomic-embed-text`, creates a FAISS vector store and generates a response using `phi3`.
 
-🧠 Project Overview
+## Run locally
 
-This project implements a Retrieval-Augmented Generation (RAG) chatbot integrated into my personal portfolio website.
+Install [Ollama](https://ollama.com/), then:
 
-Instead of hardcoded responses, the chatbot:
-
-Loads knowledge from profile.txt
-
-Converts text into embeddings
-
-Stores vectors using FAISS
-
-Retrieves relevant context for each query
-
-Generates intelligent responses using a local LLM (phi3)
-
-⚡ Fully local — no OpenAI API required.
-
-🏗️ Architecture
-User (GitHub Pages Frontend)
-        ↓
-JavaScript fetch()
-        ↓
-Cloudflare Tunnel (Public URL)
-        ↓
-FastAPI Backend (/chat)
-        ↓
-RAG Pipeline (LangChain + FAISS)
-        ↓
-Ollama (phi3 LLM)
-        ↓
-Generated Response
-
-🛠️ Tech Stack
-🔹 Backend
-
-FastAPI
-
-LangChain
-
-FAISS (Vector Store)
-
-Ollama (Local LLM)
-
-Uvicorn
-
-🔹 AI Models
-
-phi3 → Response generation
-
-nomic-embed-text → Embeddings
-
-🔹 Deployment
-
-Local backend server
-
-Exposed via Cloudflare Tunnel
-
-Frontend hosted on GitHub Pages
-
-📁 Project Structure
-RAG-Portfolio-Backend/
-│── app.py              # FastAPI entry point
-│── rag.py              # RAG pipeline logic
-│── requirements.txt    # Python dependencies
-│── .gitignore
-│
-└── Data/
-    └── profile.txt     # Knowledge base
-
-⚙️ Local Setup
-1️⃣ Install Ollama
-
-Download from:
-https://ollama.com/
-
-Pull required models:
-
+```bash
 ollama pull phi3
 ollama pull nomic-embed-text
-
-2️⃣ Install Python Dependencies
 pip install -r requirements.txt
-
-3️⃣ Run Backend
 uvicorn app:app --reload
+```
 
+API: `POST /chat`, JSON `{"question":"What is this portfolio project?"}`. Interactive docs: `http://127.0.0.1:8000/docs`. The repository is a prototype with older dependency pins; validate dependency compatibility in a clean environment. The profile file is a historical snapshot, not the current source of career facts.
 
-Runs at:
-
-http://127.0.0.1:8000
-
-4️⃣ Expose Backend (Optional - Public Access)
-cloudflared tunnel --url http://127.0.0.1:8000
-
-
-Copy generated URL and update frontend fetch request:
-
-fetch("https://your-tunnel-url/chat")
-
-🔐 Security
-
-.env file excluded via .gitignore
-
-No API keys committed
-
-Fully local LLM (no external API dependency)
-
-GitHub secret scanning enabled
-
-💡 Why This Project Is Impressive
-
-✔ Real RAG implementation
-✔ Local LLM deployment
-✔ Vector search using FAISS
-✔ Frontend + Backend integration
-✔ Cloudflare tunneling setup
-✔ Secure Git workflow (secret handling, repo separation)
-✔ Production-style architecture
-
-This demonstrates:
-
-AI engineering fundamentals
-
-Full-stack integration
-
-Deployment knowledge
-
-Secure development practices
-
-🚀 Future Improvements
-
-Persistent backend hosting (Railway / Render / Fly.io)
-
-Streaming token responses
-
-Chat memory support
-
-Admin dashboard for knowledge updates
-
-Docker containerization
-
-👨‍💻 About Me
-
-Amit Ranjan
-Product Consultant | AI Builder | Data-Driven Problem Solver
-
-🔗 LinkedIn: https://www.linkedin.com/in/amitrnjan/
-
-🌐 Portfolio: https://amitr2k11.github.io/amit/
-
-⭐ If You Like This Project
-
-Give it a ⭐ on GitHub — it motivates further AI builds!
+## Product considerations
+Grounded responses, relevance, response time, and fallback when information is unavailable. Local Ollama must be running. This version is not the public production endpoint and no uptime or measured accuracy is claimed.
